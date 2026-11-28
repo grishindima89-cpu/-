@@ -1,1000 +1,1276 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GTA VI: Leonida Quest Simulator</title>
-  <style>
-    :root {
-      --bg-dark: #11071f;
-      --bg-card: rgba(24, 12, 43, 0.88); 
-      --pink: #ff2a85;
-      --orange: #ff7b39;
-      --gold: #ffce54;
-      --cyan: #00f0ff;
-      --purple: #7928ca;
-      --text-main: #ffffff;
-      --text-muted: #d8c7e8;
-      --success: #00e676;
-      --danger: #ff3b5c;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    }
-
-    body {
-      min-height: 100vh;
-      background:
-        radial-gradient(circle at 20% 20%, rgba(255, 42, 133, 0.35), transparent 40%),
-        radial-gradient(circle at 80% 15%, rgba(255, 123, 57, 0.35), transparent 45%),
-        radial-gradient(circle at 50% 90%, rgba(0, 240, 255, 0.25), transparent 50%),
-        linear-gradient(160deg, #160929 0%, #2a0e3d 45%, #11071f 100%);
-      color: var(--text-main);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-      overflow-x: hidden;
-    }
-
-    .palm-bg {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background-image:
-        linear-gradient(transparent 95%, rgba(255, 42, 133, 0.12) 96%),
-        linear-gradient(90deg, transparent 95%, rgba(0, 240, 255, 0.08) 96%);
-      background-size: 40px 40px;
-      z-index: 0;
-    }
-
-    .app-container {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 760px;
-      background: var(--bg-card);
-      border: 2px solid rgba(255, 42, 133, 0.55);
-      border-radius: 22px;
-      box-shadow: 0 0 35px rgba(255, 42, 133, 0.3), 0 0 70px rgba(255, 123, 57, 0.15);
-      padding: 26px;
-      backdrop-filter: blur(12px);
-    }
-
-    /* Top HUD */
-    .hud-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding-bottom: 16px;
-      margin-bottom: 20px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .badge-vi {
-      background: linear-gradient(135deg, var(--pink), var(--orange));
-      color: #fff;
-      font-weight: 900;
-      font-size: 1.1rem;
-      padding: 6px 12px;
-      border-radius: 10px;
-      letter-spacing: 1px;
-      box-shadow: 0 4px 15px rgba(255, 42, 133, 0.5);
-    }
-
-    .brand-title {
-      font-weight: 800;
-      font-size: 1.15rem;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-      background: linear-gradient(90deg, #fff, var(--gold));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .hud-stats {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-
-    .stat-pill {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .stars {
-      color: var(--gold);
-      letter-spacing: 2px;
-    }
-
-    .sound-btn {
-      background: rgba(0, 240, 255, 0.15);
-      border: 1px solid var(--cyan);
-      color: var(--cyan);
-      padding: 6px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-      font-weight: 700;
-      font-size: 0.85rem;
-      transition: 0.2s;
-    }
-
-    .sound-btn:hover {
-      background: var(--cyan);
-      color: #11071f;
-    }
-
-    /* Screens */
-    .screen {
-      display: none;
-      animation: fadeIn 0.35s ease;
-    }
-
-    .screen.active {
-      display: block;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Start Screen */
-    .hero-banner {
-      background: linear-gradient(135deg, rgba(255, 42, 133, 0.25), rgba(255, 123, 57, 0.25)),
-                  url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 260"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="%23ff2a85"/><stop offset="50%" stop-color="%23ff7b39"/><stop offset="100%" stop-color="%23ffce54"/></linearGradient></defs><circle cx="620" cy="140" r="85" fill="url(%23g)" opacity="0.85"/><path d="M0 210 Q200 180 400 205 T800 195 L800 260 L0 260 Z" fill="%2311071f"/><path d="M120 215 Q130 130 165 95 M130 140 Q100 125 85 145 M130 140 Q165 120 180 140 M130 120 Q105 95 90 110 M130 120 Q160 95 175 110" stroke="%2311071f" stroke-width="6" fill="none" stroke-linecap="round"/></svg>') center/cover no-repeat;
-      border-radius: 16px;
-      padding: 28px 24px;
-      border: 1px solid rgba(255, 206, 84, 0.35);
-      margin-bottom: 20px;
-    }
-
-    .hero-banner h1 {
-      font-size: 2rem;
-      line-height: 1.15;
-      margin-bottom: 10px;
-      text-transform: uppercase;
-      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.6);
-    }
-
-    .hero-banner p {
-      color: var(--text-muted);
-      font-size: 1rem;
-      line-height: 1.5;
-      max-width: 560px;
-    }
-
-    .features-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 12px;
-      margin-bottom: 22px;
-    }
-
-    .feature-box {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 12px;
-      padding: 14px;
-    }
-
-    .feature-box strong {
-      display: block;
-      color: var(--gold);
-      margin-bottom: 4px;
-      font-size: 0.95rem;
-    }
-
-    .feature-box span {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-
-    /* Buttons */
-    .btn-primary {
-      width: 100%;
-      padding: 15px 22px;
-      font-size: 1.05rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      color: #fff;
-      background: linear-gradient(90deg, var(--pink), var(--orange));
-      border: none;
-      border-radius: 14px;
-      cursor: pointer;
-      box-shadow: 0 8px 25px rgba(255, 42, 133, 0.45);
-      transition: transform 0.15s, box-shadow 0.15s;
-    }
-
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 30px rgba(255, 123, 57, 0.6);
-    }
-
-    .btn-primary:active {
-      transform: translateY(0);
-    }
-
-    /* Progress & Mission Scene */
-    .progress-wrap {
-      margin-bottom: 16px;
-    }
-
-    .progress-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-      font-weight: 600;
-    }
-
-    .progress-bar {
-      width: 100%;
-      height: 8px;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 20%;
-      background: linear-gradient(90deg, var(--cyan), var(--pink), var(--gold));
-      transition: width 0.4s ease;
-    }
-
-    .scene-box {
-      background: linear-gradient(135deg, rgba(121, 40, 202, 0.28), rgba(255, 42, 133, 0.18));
-      border-left: 4px solid var(--cyan);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 18px;
-    }
-
-    .scene-tag {
-      display: inline-block;
-      font-size: 0.75rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      color: var(--cyan);
-      margin-bottom: 6px;
-    }
-
-    .scene-story {
-      font-size: 0.95rem;
-      color: #f3e9ff;
-      line-height: 1.5;
-      margin-bottom: 12px;
-    }
-
-    /* Interactive Mini-Fragment */
-    .interactive-pad {
-      background: rgba(17, 7, 31, 0.75);
-      border: 1px dashed rgba(255, 206, 84, 0.5);
-      border-radius: 10px;
-      padding: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .interactive-label {
-      font-size: 0.85rem;
-      color: var(--gold);
-      font-weight: 700;
-    }
-
-    .mini-action-btn {
-      background: linear-gradient(90deg, #00c6ff, #0072ff);
-      color: #fff;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 0.85rem;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .mini-action-btn:hover {
-      filter: brightness(1.15);
-    }
-
-    .mini-action-btn.done {
-      background: var(--success);
-      color: #0b1f14;
-      cursor: default;
-    }
-
-    .intel-reveal {
-      width: 100%;
-      font-size: 0.84rem;
-      color: #9effc8;
-      background: rgba(0, 230, 118, 0.12);
-      padding: 8px 10px;
-      border-radius: 8px;
-      display: none;
-      margin-top: 4px;
-    }
-
-    /* Question & Options */
-    .question-text {
-      font-size: 1.22rem;
-      font-weight: 800;
-      margin-bottom: 14px;
-      line-height: 1.35;
-    }
-
-    .options-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .option-btn {
-      text-align: left;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: #fff;
-      padding: 14px 16px;
-      border-radius: 12px;
-      font-size: 0.98rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .option-btn:hover:not(:disabled) {
-      background: rgba(255, 42, 133, 0.22);
-      border-color: var(--pink);
-      transform: translateX(4px);
-    }
-
-    .option-btn:disabled {
-      cursor: default;
-    }
-
-    .option-letter {
-      min-width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.12);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 0.85rem;
-      color: var(--gold);
-    }
-
-    .option-btn.correct {
-      background: rgba(0, 230, 118, 0.22);
-      border-color: var(--success);
-    }
-
-    .option-btn.wrong {
-      background: rgba(255, 59, 92, 0.22);
-      border-color: var(--danger);
-    }
-
-    .feedback-box {
-      display: none;
-      padding: 14px;
-      border-radius: 12px;
-      margin-bottom: 16px;
-      font-size: 0.92rem;
-      line-height: 1.45;
-    }
-
-    .feedback-box.correct {
-      display: block;
-      background: rgba(0, 230, 118, 0.14);
-      border: 1px solid var(--success);
-      color: #d7ffe9;
-    }
-
-    .feedback-box.wrong {
-      display: block;
-      background: rgba(255, 59, 92, 0.14);
-      border: 1px solid var(--danger);
-      color: #ffd6de;
-    }
-
-    /* Result Screen */
-    .result-card {
-      text-align: center;
-      padding: 10px 0;
-    }
-
-    .mission-stamp {
-      display: inline-block;
-      font-size: 1.6rem;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 2px;
-      padding: 8px 20px;
-      border-radius: 12px;
-      margin-bottom: 14px;
-    }
-
-    .stamp-passed {
-      color: var(--gold);
-      border: 3px solid var(--gold);
-      background: rgba(255, 206, 84, 0.15);
-      box-shadow: 0 0 25px rgba(255, 206, 84, 0.35);
-    }
-
-    .stamp-wasted {
-      color: var(--danger);
-      border: 3px solid var(--danger);
-      background: rgba(255, 59, 92, 0.15);
-      box-shadow: 0 0 25px rgba(255, 59, 92, 0.35);
-    }
-
-    .score-circle {
-      width: 140px;
-      height: 140px;
-      margin: 12px auto 18px;
-      border-radius: 50%;
-      background: conic-gradient(var(--pink) calc(var(--pct) * 1%), rgba(255,255,255,0.12) 0);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-    }
-
-    .score-circle::before {
-      content: "";
-      position: absolute;
-      inset: 12px;
-      border-radius: 50%;
-      background: #1a0b2e;
-    }
-
-    .score-inner {
-      position: relative;
-      z-index: 1;
-      text-align: center;
-    }
-
-    .score-percent {
-      font-size: 1.9rem;
-      font-weight: 900;
-      color: #fff;
-      display: block;
-    }
-
-    .score-sub {
-      font-size: 0.8rem;
-      color: var(--gold);
-      font-weight: 700;
-    }
-
-    .result-summary {
-      font-size: 1.05rem;
-      color: var(--text-muted);
-      margin-bottom: 20px;
-      line-height: 1.5;
-    }
-
-    .stats-summary-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 22px;
-    }
-
-    .stat-box {
-      background: rgba(255, 255, 255, 0.06);
-      border-radius: 12px;
-      padding: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-    }
-
-    .stat-box span {
-      display: block;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-
-    .stat-box strong {
-      font-size: 1.15rem;
-      color: var(--cyan);
-    }
-
-    @media (max-width: 540px) {
-      .hero-banner h1 { font-size: 1.55rem; }
-      .stats-summary-grid { grid-template-columns: 1fr; }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URBAN THREAD — Інтернет-магазин сучасного одягу та речей</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5.3.3 CSS (CDN) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    
+    <!-- Bootstrap Icons 1.11.3 (CDN) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <!-- Highlight.js для підсвічування вихідного коду в модальному вікні -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+
+    <style>
+        /* Базові стилі та змінні */
+        :root {
+            --brand-dark: #111827;
+            --brand-accent: #f97316;
+            --brand-accent-hover: #ea580c;
+            --bg-soft: #f8fafc;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-soft);
+            color: var(--brand-dark);
+            overflow-x: hidden;
+        }
+
+        /* Навігаційна панель */
+        .navbar-brand {
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            font-size: 1.5rem;
+        }
+
+        .navbar-brand span {
+            color: var(--brand-accent);
+        }
+
+        /* Hero-банер */
+        .hero-section {
+            background: linear-gradient(135deg, #111827 0%, #1f2937 60%, #374151 100%);
+            border-radius: 1.5rem;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .hero-badge {
+            background-color: rgba(249, 115, 22, 0.18);
+            color: #fdba74;
+            border: 1px solid rgba(249, 115, 22, 0.4);
+        }
+
+        .hero-image-wrapper img {
+            object-fit: cover;
+            height: 420px;
+            width: 100%;
+            border-radius: 1.25rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Картки товарів */
+        .product-card {
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            border-radius: 1.25rem;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            background: #ffffff;
+            overflow: hidden;
+        }
+
+        .product-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 30px -10px rgba(17, 24, 39, 0.12);
+        }
+
+        .product-img-container {
+            position: relative;
+            height: 290px;
+            overflow: hidden;
+            background-color: #f1f5f9;
+        }
+
+        .product-img-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.45s ease;
+        }
+
+        .product-card:hover .product-img-container img {
+            transform: scale(1.06);
+        }
+
+        .quick-view-btn {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            opacity: 0;
+            transform: translateY(8px);
+            transition: all 0.25s ease;
+            border-radius: 50%;
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .product-card:hover .quick-view-btn {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Кнопки вибору розміру */
+        .size-btn {
+            min-width: 38px;
+            height: 34px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border-radius: 0.5rem;
+            padding: 0 0.5rem;
+        }
+
+        .size-btn.active {
+            background-color: var(--brand-dark);
+            color: #ffffff;
+            border-color: var(--brand-dark);
+        }
+
+        /* Фільтри категорій */
+        .category-pill {
+            border-radius: 9999px;
+            padding: 0.5rem 1.25rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .category-pill.active {
+            background-color: var(--brand-dark) !important;
+            color: #ffffff !important;
+            border-color: var(--brand-dark) !important;
+        }
+
+        /* Кастомна акцентна кнопка */
+        .btn-accent {
+            background-color: var(--brand-accent);
+            border-color: var(--brand-accent);
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .btn-accent:hover {
+            background-color: var(--brand-accent-hover);
+            border-color: var(--brand-accent-hover);
+            color: #ffffff;
+        }
+
+        /* Блок з вихідним кодом */
+        .code-viewer-container {
+            max-height: 62vh;
+            overflow: auto;
+            border-radius: 0.75rem;
+            background-color: #282c34;
+        }
+
+        .code-viewer-container pre {
+            margin: 0;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        /* Адаптивність для мобільних */
+        @media (max-width: 767.98px) {
+            .hero-image-wrapper img {
+                height: 260px;
+            }
+            .quick-view-btn {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
 </head>
 <body>
-  <div class="palm-bg"></div>
 
-  <main class="app-container">
-    <!-- Top HUD -->
-    <header class="hud-bar">
-      <div class="brand">
-        <div class="badge-vi">VI</div>
-        <div class="brand-title">Vice City &amp; Leonida Quest</div>
-      </div>
-      <div class="hud-stats">
-        <div class="stat-pill">💵 <span id="cashDisplay">$0</span></div>
-        <div class="stat-pill">Рівень розшуку: <span class="stars" id="wantedDisplay">☆☆☆☆☆</span></div>
-        <button class="sound-btn" id="soundToggle" type="button">🔊 Звук: УВІМК</button>
-      </div>
-    </header>
-
-    <!-- START SCREEN -->
-    <section id="startScreen" class="screen active">
-      <div class="hero-banner">
-        <h1>Ласкаво просимо до Леоніди</h1>
-        <p>Пройди 5 сюжетних епізодів по світу Grand Theft Auto VI. Використовуй інтерактивні гаджети на місці подій, приймай рішення під тиском поліції та зароби репутацію легенди Вайс-Сіті.</p>
-      </div>
-
-      <div class="features-grid">
-        <div class="feature-box">
-          <strong>🎲 Динамічний рандом</strong>
-          <span>Усі варіанти відповідей перемішуються під час кожного запуску місії.</span>
+    <!-- Верхній інформаційний рядок -->
+    <div class="bg-dark text-white py-2 small">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <i class="bi bi-truck me-1 text-warning"></i> Безкоштовна доставка по Україні при замовленні від <strong>2 500 ₴</strong>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <span class="d-none d-sm-inline text-white-50">Знижка -15% за промокодом: <strong class="text-white">URBAN15</strong></span>
+                <button type="button" class="btn btn-sm btn-warning fw-semibold rounded-pill px-3 py-0" id="openSourceModalTop">
+                    <i class="bi bi-code-slash me-1"></i> Код сторінки
+                </button>
+            </div>
         </div>
-        <div class="feature-box">
-          <strong>🕹️ Фрагменти гри</strong>
-          <span>Зламуй камери, скануй радіоефір і перевіряй багажник перед вибором.</span>
+    </div>
+
+    <!-- Навігаційна панель (Bootstrap Navbar) -->
+    <nav class="navbar navbar-expand-lg bg-white sticky-top border-bottom shadow-sm py-3">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <i class="bi bi-bag-check-fill me-2 text-dark"></i>URBAN<span>THREAD</span>
+            </a>
+
+            <!-- Кнопки дій на мобільних пристроях -->
+            <div class="d-flex align-items-center gap-2 order-lg-3">
+                <button type="button" class="btn btn-outline-dark rounded-pill px-3 d-none d-md-inline-flex align-items-center gap-2" id="openSourceModalNav" title="Переглянути вихідний HTML/CSS/JS код">
+                    <i class="bi bi-filetype-html"></i>
+                    <span>Код сайту</span>
+                </button>
+
+                <button class="btn btn-dark rounded-pill px-3 position-relative d-flex align-items-center gap-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#cartOffcanvas" aria-controls="cartOffcanvas">
+                    <i class="bi bi-cart3 fs-5"></i>
+                    <span class="d-none d-sm-inline fw-medium">Кошик</span>
+                    <span class="badge rounded-pill bg-danger" id="cartBadgeCount">0</span>
+                </button>
+
+                <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Перемкнути навігацію">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+            </div>
+
+            <!-- Меню та пошук -->
+            <div class="collapse navbar-collapse order-lg-2 mt-3 mt-lg-0" id="mainNavbar">
+                <ul class="navbar-nav mx-auto mb-2 mb-lg-0 fw-medium">
+                    <li class="nav-item">
+                        <a class="nav-link px-3 active" href="#catalogSection" data-nav-cat="all">Увесь каталог</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link px-3" href="#catalogSection" data-nav-cat="outerwear">Верхній одяг</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link px-3" href="#catalogSection" data-nav-cat="hoodies">Худі та світшоти</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link px-3" href="#catalogSection" data-nav-cat="shoes">Взуття</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link px-3" href="#catalogSection" data-nav-cat="accessories">Аксесуари</a>
+                    </li>
+                </ul>
+
+                <!-- Пошук по товарах -->
+                <form class="d-flex me-lg-3" role="search" onsubmit="event.preventDefault();">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0 rounded-start-pill">
+                            <i class="bi bi-search text-muted"></i>
+                        </span>
+                        <input type="search" id="searchInput" class="form-control bg-light border-start-0 rounded-end-pill shadow-none" placeholder="Пошук речей..." aria-label="Пошук">
+                    </div>
+                </form>
+            </div>
         </div>
-        <div class="feature-box">
-          <strong>🔊 Синтезатор звуку</strong>
-          <span>Вбудовані Web Audio ефекти: сирени, готівка, успіх і провал місії.</span>
+    </nav>
+
+    <!-- Головний контент -->
+    <main class="container my-4 my-md-5">
+
+        <!-- Hero-банер з акційною пропозицією -->
+        <section class="hero-section text-white p-4 p-md-5 mb-5 shadow">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-6">
+                    <span class="badge hero-badge rounded-pill px-3 py-2 mb-3 fw-semibold">
+                        <i class="bi bi-stars me-1"></i> НОВА КОЛЕКЦІЯ ОСІНЬ / ЗИМА
+                    </span>
+                    <h1 class="display-5 fw-bold mb-3 lh-sm">
+                        Міський стиль без компромісів та зайвих деталей
+                    </h1>
+                    <p class="lead text-white-50 mb-4">
+                        Мінімалістичні силуети, преміальна бавовна та технологічні матеріали. Оновлюй базовий гардероб зі знижками до <strong class="text-white">-30%</strong> на вибрані позиції.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="#catalogSection" class="btn btn-accent btn-lg rounded-pill px-4 shadow-sm">
+                            Перейти до покупок <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                        <button type="button" class="btn btn-outline-light btn-lg rounded-pill px-4" id="openSourceModalHero">
+                            <i class="bi bi-code-square me-2"></i>Переглянути код сторінки
+                        </button>
+                    </div>
+                    <div class="row mt-4 pt-3 border-top border-secondary border-opacity-50 g-3">
+                        <div class="col-4">
+                            <div class="fw-bold fs-4">100%</div>
+                            <div class="small text-white-50">Органічна бавовна</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="fw-bold fs-4">24 год</div>
+                            <div class="small text-white-50">Відправка замовлень</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="fw-bold fs-4">14 днів</div>
+                            <div class="small text-white-50">Легкий обмін</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6 hero-image-wrapper">
+                    <img src="https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=1000&q=80" 
+                         alt="Колекція одягу URBAN THREAD"
+                         onerror="this.src='https://placehold.co/800x500/1f2937/ffffff?text=URBAN+THREAD+COLLECTION'">
+                </div>
+            </div>
+        </section>
+
+        <!-- Секція каталогу: фільтри та сортування -->
+        <section id="catalogSection" class="pt-2">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-3">
+                <div>
+                    <h2 class="fw-bold mb-1">Каталог товарів</h2>
+                    <p class="text-muted mb-0" id="productsCounterText">Показано всі доступні моделі</p>
+                </div>
+
+                <!-- Сортування за ціною -->
+                <div class="d-flex align-items-center gap-2">
+                    <label for="sortSelect" class="form-label mb-0 text-muted small text-nowrap">Сортувати:</label>
+                    <select id="sortSelect" class="form-select rounded-pill shadow-none border-secondary-subtle" style="min-width: 210px;">
+                        <option value="default">За замовчуванням</option>
+                        <option value="price-asc">Від дешевших до дорожчих</option>
+                        <option value="price-desc">Від дорожчих до дешевших</option>
+                        <option value="discount">Спочатку зі знижкою</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Кнопки фільтрації категорій -->
+            <div class="d-flex flex-wrap gap-2 mb-4" id="categoryFilters">
+                <button type="button" class="btn btn-outline-secondary category-pill active" data-category="all">
+                    Усі товари
+                </button>
+                <button type="button" class="btn btn-outline-secondary category-pill" data-category="outerwear">
+                    Верхній одяг
+                </button>
+                <button type="button" class="btn btn-outline-secondary category-pill" data-category="hoodies">
+                    Худі та світшоти
+                </button>
+                <button type="button" class="btn btn-outline-secondary category-pill" data-category="shoes">
+                    Взуття
+                </button>
+                <button type="button" class="btn btn-outline-secondary category-pill" data-category="accessories">
+                    Аксесуари
+                </button>
+            </div>
+
+            <!-- Сітка товарів (рендериться через JS) -->
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4" id="productsGrid">
+                <!-- Картки товарів генеруються динамічно -->
+            </div>
+
+            <!-- Повідомлення, якщо нічого не знайдено -->
+            <div id="emptyState" class="text-center py-5 d-none">
+                <i class="bi bi-search display-4 text-muted"></i>
+                <h4 class="mt-3 fw-bold">Товарів не знайдено</h4>
+                <p class="text-muted">Спробуйте змінити параметри пошуку або обрати іншу категорію.</p>
+                <button type="button" class="btn btn-dark rounded-pill px-4" id="resetFiltersBtn">Скинути фільтри</button>
+            </div>
+        </section>
+
+        <!-- Блок переваг магазину -->
+        <section class="my-5 pt-4">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="bg-white p-4 rounded-4 border h-100 d-flex align-items-start gap-3">
+                        <div class="bg-dark text-white rounded-3 p-3 fs-4">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-1">Гарантія якості</h5>
+                            <p class="text-muted small mb-0">Кожна річ проходить ретельну перевірку швів, фурнітури та щільності тканини перед відправкою.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="bg-white p-4 rounded-4 border h-100 d-flex align-items-start gap-3">
+                        <div class="bg-dark text-white rounded-3 p-3 fs-4">
+                            <i class="bi bi-box-seam"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-1">Примірка на пошті</h5>
+                            <p class="text-muted small mb-0">Оплачуйте замовлення після огляду та примірки у відділенні Нової Пошти або кур'єру.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="bg-white p-4 rounded-4 border h-100 d-flex align-items-start gap-3">
+                        <div class="bg-dark text-white rounded-3 p-3 fs-4">
+                            <i class="bi bi-arrow-repeat"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-1">Обмін розміру за 1 день</h5>
+                            <p class="text-muted small mb-0">Якщо розмір не підійшов — ми швидко обміняємо річ або повернемо кошти на картку.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Футер з контактами та підпискою на розсилку -->
+    <footer class="bg-dark text-white pt-5 pb-4 mt-5">
+        <div class="container">
+            <div class="row g-4 pb-4 border-bottom border-secondary border-opacity-50">
+                <div class="col-lg-4">
+                    <a class="navbar-brand text-white d-inline-block mb-3" href="#">
+                        <i class="bi bi-bag-check-fill me-2 text-warning"></i>URBAN<span class="text-warning">THREAD</span>
+                    </a>
+                    <p class="text-white-50 small mb-3">
+                        Сучасний український бренд повсякденного одягу та аксесуарів. Створюємо речі, які легко поєднуються між собою та служать не один сезон.
+                    </p>
+                    <div class="d-flex gap-2">
+                        <a href="#" class="btn btn-outline-light btn-sm rounded-circle" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+                        <a href="#" class="btn btn-outline-light btn-sm rounded-circle" aria-label="Telegram"><i class="bi bi-telegram"></i></a>
+                        <a href="#" class="btn btn-outline-light btn-sm rounded-circle" aria-label="TikTok"><i class="bi bi-tiktok"></i></a>
+                    </div>
+                </div>
+
+                <div class="col-6 col-lg-2">
+                    <h6 class="fw-bold text-uppercase mb-3">Категорії</h6>
+                    <ul class="list-unstyled small d-flex flex-column gap-2">
+                        <li><a href="#catalogSection" class="text-white-50 text-decoration-none" data-nav-cat="outerwear">Верхній одяг</a></li>
+                        <li><a href="#catalogSection" class="text-white-50 text-decoration-none" data-nav-cat="hoodies">Худі та світшоти</a></li>
+                        <li><a href="#catalogSection" class="text-white-50 text-decoration-none" data-nav-cat="shoes">Взуття</a></li>
+                        <li><a href="#catalogSection" class="text-white-50 text-decoration-none" data-nav-cat="accessories">Аксесуари</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-6 col-lg-3">
+                    <h6 class="fw-bold text-uppercase mb-3">Контакти</h6>
+                    <ul class="list-unstyled small text-white-50 d-flex flex-column gap-2">
+                        <li><i class="bi bi-geo-alt me-2 text-warning"></i> м. Київ, вул. Рейтарська, 19Б</li>
+                        <li><i class="bi bi-telephone me-2 text-warning"></i> +38 (067) 555-01-92</li>
+                        <li><i class="bi bi-envelope me-2 text-warning"></i> hello@urbanthread.ua</li>
+                        <li><i class="bi bi-clock me-2 text-warning"></i> Щодня з 10:00 до 21:00</li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3">
+                    <h6 class="fw-bold text-uppercase mb-3">Підписка на новинки</h6>
+                    <p class="small text-white-50">Отримайте промокод на <strong class="text-white">-15%</strong> на перше замовлення та дізнавайтесь про дропи першими.</p>
+                    <form id="newsletterForm" class="d-flex flex-column gap-2">
+                        <input type="email" id="newsletterEmail" class="form-control rounded-pill bg-secondary bg-opacity-25 border-secondary text-white shadow-none" placeholder="Ваш e-mail" required>
+                        <button type="submit" class="btn btn-accent rounded-pill fw-semibold">Підписатися</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center pt-4 small text-white-50 gap-2">
+                <div>© 2026 URBAN THREAD. Всі права захищено.</div>
+                <div>
+                    <button type="button" class="btn btn-link btn-sm text-warning text-decoration-none p-0" id="openSourceModalFooter">
+                        <i class="bi bi-code-slash me-1"></i>Переглянути та скопіювати код сторінки
+                    </button>
+                </div>
+            </div>
         </div>
-      </div>
+    </footer>
 
-      <button class="btn-primary" id="startBtn" type="button">▶ Розпочати місію</button>
-    </section>
-
-    <!-- QUIZ SCREEN -->
-    <section id="quizScreen" class="screen">
-      <div class="progress-wrap">
-        <div class="progress-meta">
-          <span id="stepCounter">Епізод 1 з 5</span>
-          <span id="locationTag">📍 Ocean Drive, Vice City</span>
-        </div>
-        <div class="progress-bar">
-          <div class="progress-fill" id="progressFill"></div>
-        </div>
-      </div>
-
-      <div class="scene-box">
-        <div class="scene-tag" id="sceneTitle">ФРАГМЕНТ ГРИ #1</div>
-        <p class="scene-story" id="sceneStory"></p>
-
-        <div class="interactive-pad">
-          <span class="interactive-label" id="gadgetPrompt">🛠️ Інтерактивна дія:</span>
-          <button class="mini-action-btn" id="gadgetBtn" type="button">Активувати</button>
-          <div class="intel-reveal" id="intelReveal"></div>
-        </div>
-      </div>
-
-      <h2 class="question-text" id="questionText"></h2>
-      <div class="options-list" id="optionsList"></div>
-      <div class="feedback-box" id="feedbackBox"></div>
-
-      <button class="btn-primary" id="nextBtn" type="button" style="display: none;">Далі по сюжету ➔</button>
-    </section>
-
-    <!-- RESULT SCREEN -->
-    <section id="resultScreen" class="screen">
-      <div class="result-card">
-        <div class="mission-stamp" id="missionStamp">MISSION PASSED!</div>
-
-        <div class="score-circle" id="scoreCircle" style="--pct: 0;">
-          <div class="score-inner">
-            <span class="score-percent" id="successPercent">0%</span>
-            <span class="score-sub">УСПІХ МІСІЇ</span>
-          </div>
+    <!-- =====================================================================
+         BOOTSTRAP OFFCANVAS: ВИЇЗНА ПАНЕЛЬ КОШИКА
+    ====================================================================== -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="cartOffcanvas" aria-labelledby="cartOffcanvasLabel" style="width: 420px; max-width: 100vw;">
+        <div class="offcanvas-header border-bottom">
+            <h5 class="offcanvas-title fw-bold d-flex align-items-center gap-2" id="cartOffcanvasLabel">
+                <i class="bi bi-bag-fill"></i> Ваш кошик
+                <span class="badge bg-dark rounded-pill" id="offcanvasCartCount">0</span>
+            </h5>
+            <button type="button" class="btn-close shadow-none" data-bs-dismiss="offcanvas" aria-label="Закрити"></button>
         </div>
 
-        <p class="result-summary" id="resultSummary"></p>
+        <div class="offcanvas-body d-flex flex-column p-0">
+            <!-- Прогрес-бар безкоштовної доставки -->
+            <div class="bg-light p-3 border-bottom">
+                <div class="small mb-1" id="freeShippingText">
+                    Додайте товарів на <strong>2 500 ₴</strong> для безкоштовної доставки
+                </div>
+                <div class="progress" style="height: 6px;">
+                    <div class="progress-bar bg-success" id="freeShippingBar" role="progressbar" style="width: 0%;"></div>
+                </div>
+            </div>
 
-        <div class="stats-summary-grid">
-          <div class="stat-box">
-            <span>Правильних відповідей</span>
-            <strong id="correctCountText">0 / 5</strong>
-          </div>
-          <div class="stat-box">
-            <span>Зароблено кешу</span>
-            <strong id="finalCashText">$0</strong>
-          </div>
-          <div class="stat-box">
-            <span>Статус у Леоніді</span>
-            <strong id="rankText">Новачок</strong>
-          </div>
+            <!-- Список товарів у кошику -->
+            <div class="flex-grow-1 overflow-auto p-3" id="cartItemsContainer">
+                <!-- Елементи кошика генеруються через JS -->
+            </div>
+
+            <!-- Підсумок та кнопка оформлення -->
+            <div class="border-top p-3 bg-white" id="cartFooterSection">
+                <div class="d-flex justify-content-between mb-2 small text-muted">
+                    <span>Доставка:</span>
+                    <span id="cartShippingCost">За тарифами перевізника</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="fw-semibold fs-5">Разом до сплати:</span>
+                    <span class="fw-bold fs-4 text-dark" id="cartTotalAmount">0 ₴</span>
+                </div>
+                <button type="button" class="btn btn-dark w-100 rounded-pill py-2 fw-semibold fs-6" id="checkoutBtn" disabled>
+                    Оформити замовлення <i class="bi bi-arrow-right ms-1"></i>
+                </button>
+            </div>
         </div>
+    </div>
 
-        <button class="btn-primary" id="restartBtn" type="button">↻ Зіграти ще раз (перемішати відповіді)</button>
-      </div>
-    </section>
-  </main>
+    <!-- =====================================================================
+         МОДАЛЬНЕ ВІКНО: ШВИДКИЙ ПЕРЕГЛЯД ТОВАРУ
+    ====================================================================== -->
+    <div class="modal fade" id="quickViewModal" tabindex="-1" aria-labelledby="quickViewTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content rounded-4 border-0 overflow-hidden">
+                <div class="modal-body p-0">
+                    <button type="button" class="btn-close position-absolute top-0 end-0 m-3 bg-white p-2 rounded-circle shadow-sm z-3" data-bs-dismiss="modal" aria-label="Закрити"></button>
+                    <div class="row g-0">
+                        <div class="col-md-6 bg-light">
+                            <img id="qvImage" src="" alt="" class="w-100 h-100" style="object-fit: cover; min-height: 360px;">
+                        </div>
+                        <div class="col-md-6 p-4 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="d-flex align-items-center gap-2 mb-2">
+                                    <span class="badge bg-secondary-subtle text-dark" id="qvCategory">Категорія</span>
+                                    <span class="badge bg-danger" id="qvBadge">Хіт</span>
+                                </div>
+                                <h3 class="fw-bold mb-2" id="qvTitle">Назва товару</h3>
+                                <div class="d-flex align-items-baseline gap-2 mb-3">
+                                    <span class="fs-3 fw-bold text-dark" id="qvPrice">0 ₴</span>
+                                    <span class="text-muted text-decoration-line-through" id="qvOldPrice"></span>
+                                </div>
+                                <p class="text-muted small mb-4" id="qvDescription">
+                                    Опис товару.
+                                </p>
 
-  <script>
-    // --- Web Audio API Sound Synthesizer (No external files needed for GitHub) ---
-    class SoundFX {
-      constructor() {
-        this.enabled = true;
-        this.ctx = null;
-      }
+                                <div class="mb-4">
+                                    <label class="form-label fw-semibold small text-uppercase">Оберіть розмір:</label>
+                                    <div class="d-flex gap-2" id="qvSizesContainer">
+                                        <!-- Кнопки розмірів -->
+                                    </div>
+                                </div>
+                            </div>
 
-      init() {
-        if (!this.ctx) {
-          const AudioContext = window.AudioContext || window.webkitAudioContext;
-          this.ctx = new AudioContext();
+                            <div class="d-grid gap-2">
+                                <button type="button" class="btn btn-dark btn-lg rounded-pill fw-semibold" id="qvAddToCartBtn">
+                                    <i class="bi bi-cart-plus me-2"></i>Додати в кошик
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         МОДАЛЬНЕ ВІКНО: ОФОРМЛЕННЯ ЗАМОВЛЕННЯ
+    ====================================================================== -->
+    <div class="modal fade" id="checkoutModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0">
+                <div class="modal-header border-bottom">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-bag-check me-2"></i>Оформлення замовлення</h5>
+                    <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Закрити"></button>
+                </div>
+                <form id="orderForm">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Ім'я та прізвище *</label>
+                            <input type="text" class="form-control rounded-3" placeholder="Олександр Коваленко" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Номер телефону *</label>
+                            <input type="tel" class="form-control rounded-3" placeholder="+38 (0__) ___-__-__" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Місто та відділення Нової Пошти *</label>
+                            <input type="text" class="form-control rounded-3" placeholder="м. Київ, Відділення №12" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Спосіб оплати</label>
+                            <select class="form-select rounded-3">
+                                <option value="cod">Оплата при отриманні (післяплата)</option>
+                                <option value="card">Онлайн-оплата карткою (Apple Pay / Google Pay)</option>
+                            </select>
+                        </div>
+                        <div class="alert alert-light border d-flex justify-content-between align-items-center mb-0">
+                            <span class="fw-medium">Сума замовлення:</span>
+                            <strong class="fs-5" id="checkoutModalTotal">0 ₴</strong>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top">
+                        <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Скасувати</button>
+                        <button type="submit" class="btn btn-accent rounded-pill px-4">Підтвердити замовлення</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         МОДАЛЬНЕ ВІКНО: ПЕРЕГЛЯД ТА КОПІЮВАННЯ ВИХІДНОГО КОДУ СТОРІНКИ
+    ====================================================================== -->
+    <div class="modal fade" id="sourceCodeModal" tabindex="-1" aria-labelledby="sourceCodeModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header bg-dark text-white border-bottom border-secondary">
+                    <div>
+                        <h5 class="modal-title fw-bold d-flex align-items-center gap-2" id="sourceCodeModalLabel">
+                            <i class="bi bi-code-slash text-warning"></i> Вихідний код сторінки (HTML + Bootstrap 5 + JS)
+                        </h5>
+                        <p class="mb-0 small text-white-50">Повний самодостатній код інтернет-магазину, готовий до копіювання та використання</p>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white shadow-none" data-bs-dismiss="modal" aria-label="Закрити"></button>
+                </div>
+                <div class="modal-body bg-light p-3 p-md-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-primary">Bootstrap 5.3.3</span>
+                            <span class="badge bg-secondary">Bootstrap Icons</span>
+                            <span class="badge bg-success">Vanilla JS</span>
+                        </div>
+                        <button type="button" class="btn btn-dark rounded-pill px-4 fw-semibold d-flex align-items-center gap-2" id="copyFullCodeBtn">
+                            <i class="bi bi-clipboard"></i>
+                            <span id="copyBtnText">Скопіювати весь код</span>
+                        </button>
+                    </div>
+
+                    <!-- Контейнер із підсвіченим кодом -->
+                    <div class="code-viewer-container shadow-sm">
+                        <pre><code class="language-html" id="sourceCodeDisplay">Завантаження коду...</code></pre>
+                    </div>
+                    <!-- Приховане текстове поле для надійного копіювання через execCommand -->
+                    <textarea id="hiddenCodeTextarea" class="visually-hidden" aria-hidden="true"></textarea>
+                </div>
+                <div class="modal-footer bg-white">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Закрити вікно</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Контейнер для сповіщень (Bootstrap Toasts) -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1090;">
+        <div id="liveToast" class="toast align-items-center text-bg-dark border-0 rounded-4 shadow" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body d-flex align-items-center gap-2" id="toastMessage">
+                    <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                    <span>Товар додано до кошика!</span>
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto shadow-none" data-bs-dismiss="toast" aria-label="Закрити"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5.3.3 JS Bundle (CDN) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    
+    <!-- Highlight.js для форматування коду в модальному вікні -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+    <script>
+        /**
+         * Каталог товарів інтернет-магазину URBAN THREAD
+         */
+        const PRODUCTS = [
+            {
+                id: 1,
+                title: "Оверсайз худі Essential Graphite",
+                category: "hoodies",
+                categoryName: "Худі та світшоти",
+                price: 1890,
+                oldPrice: 2350,
+                badge: "Знижка -20%",
+                badgeClass: "bg-danger",
+                sizes: ["S", "M", "L", "XL"],
+                image: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=700&q=80",
+                description: "Щільне бавовняне худі вільного крою (420 г/м²) з м'яким начосом усередині. Ідеально тримає форму та підходить для прохолодної погоди."
+            },
+            {
+                id: 2,
+                title: "Куртка-бомбер Tech Nylon",
+                category: "outerwear",
+                categoryName: "Верхній одяг",
+                price: 3490,
+                oldPrice: null,
+                badge: "Новинка",
+                badgeClass: "bg-dark",
+                sizes: ["S", "M", "L", "XL"],
+                image: "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=700&q=80",
+                description: "Вітрозахисний та водовідштовхувальний бомбер із матового нейлону з легким утеплювачем. Надійна металева фурнітура YKK."
+            },
+            {
+                id: 3,
+                title: "Кросівки Urban Runner White",
+                category: "shoes",
+                categoryName: "Взуття",
+                price: 3850,
+                oldPrice: 4500,
+                badge: "Знижка",
+                badgeClass: "bg-danger",
+                sizes: ["40", "41", "42", "43", "44"],
+                image: "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=700&q=80",
+                description: "Легкі повсякденні кросівки з натуральної шкіри та замшевих вставок. Амортизуюча підошва забезпечує комфорт протягом усього дня."
+            },
+            {
+                id: 4,
+                title: "Міський рюкзак Minimal Cordura",
+                category: "accessories",
+                categoryName: "Аксесуари",
+                price: 1650,
+                oldPrice: null,
+                badge: "Хіт продажу",
+                badgeClass: "bg-warning text-dark",
+                sizes: ["One Size"],
+                image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=700&q=80",
+                description: "Водостійкий рюкзак об'ємом 20 літрів із захищеним відділенням для ноутбука до 16 дюймів та прихованою кишенею на спинці."
+            },
+            {
+                id: 5,
+                title: "Тренч класичний Sand Beige",
+                category: "outerwear",
+                categoryName: "Верхній одяг",
+                price: 4200,
+                oldPrice: 4900,
+                badge: "Знижка",
+                badgeClass: "bg-danger",
+                sizes: ["S", "M", "L"],
+                image: "https://images.unsplash.com/photo-1544022613-e87ca75a784a?auto=format&fit=crop&w=700&q=80",
+                description: "Двобортний тренч із щільного бавовняного габардину з поясом. Базова річ, що легко поєднується як із діловим, так і зі спортивним стилем."
+            },
+            {
+                id: 6,
+                title: "Світшот базовий Olive Stone",
+                category: "hoodies",
+                categoryName: "Худі та світшоти",
+                price: 1490,
+                oldPrice: null,
+                badge: "Новинка",
+                badgeClass: "bg-dark",
+                sizes: ["S", "M", "L", "XL"],
+                image: "https://images.unsplash.com/photo-1578587018452-892bacefd3f2?auto=format&fit=crop&w=700&q=80",
+                description: "Лаконічний світшот зі 100% органічної бавовни петля. Приємний до тіла, стійкий до прання та втрати кольору."
+            },
+            {
+                id: 7,
+                title: "Шкіряні черевики Chelsea Noir",
+                category: "shoes",
+                categoryName: "Взуття",
+                price: 4690,
+                oldPrice: null,
+                badge: "Преміум",
+                badgeClass: "bg-dark",
+                sizes: ["40", "41", "42", "43"],
+                image: "https://images.unsplash.com/photo-1638247025967-b4e38f787b76?auto=format&fit=crop&w=700&q=80",
+                description: "Високі черевики челсі з гладкої натуральної шкіри на масивній тракторній підошві. Еластичні бокові вставки для зручного взування."
+            },
+            {
+                id: 8,
+                title: "Бейсболка бавовняна Washed Black",
+                category: "accessories",
+                categoryName: "Аксесуари",
+                price: 690,
+                oldPrice: 890,
+                badge: "Знижка",
+                badgeClass: "bg-danger",
+                sizes: ["One Size"],
+                image: "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=700&q=80",
+                description: "Шестиклинка з випраної бавовни з ефектом вінтажу та металевою застібкою для регулювання об'єму."
+            }
+        ];
+
+        // Стан додатку
+        let state = {
+            category: 'all',
+            search: '',
+            sort: 'default',
+            selectedSizes: {}, // { productId: 'M' }
+            cart: [],          // [{ productId, size, qty }]
+            quickViewProduct: null,
+            quickViewSize: null
+        };
+
+        // Початкові розміри за замовчуванням для кожної картки
+        PRODUCTS.forEach(p => {
+            state.selectedSizes[p.id] = p.sizes[1] || p.sizes[0];
+        });
+
+        // Ініціалізація Bootstrap компонентів
+        let toastInstance = null;
+        let quickViewModalInstance = null;
+        let checkoutModalInstance = null;
+        let sourceCodeModalInstance = null;
+        let cartOffcanvasInstance = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            toastInstance = new bootstrap.Toast(document.getElementById('liveToast'), { delay: 2800 });
+            quickViewModalInstance = new bootstrap.Modal(document.getElementById('quickViewModal'));
+            checkoutModalInstance = new bootstrap.Modal(document.getElementById('checkoutModal'));
+            sourceCodeModalInstance = new bootstrap.Modal(document.getElementById('sourceCodeModal'));
+            cartOffcanvasInstance = bootstrap.Offcanvas.getOrCreateInstance(document.getElementById('cartOffcanvas'));
+
+            // Завантаження кошика з localStorage (якщо є)
+            try {
+                const savedCart = localStorage.getItem('urban_thread_cart');
+                if (savedCart) {
+                    state.cart = JSON.parse(savedCart);
+                }
+            } catch (e) {
+                console.warn('Не вдалося зчитати кошик із сховища', e);
+            }
+
+            renderProducts();
+            updateCartUI();
+            setupEventListeners();
+        });
+
+        /**
+         * Форматування ціни у гривнях
+         */
+        function formatPrice(amount) {
+            return amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " ₴";
         }
-        if (this.ctx.state === 'suspended') {
-          this.ctx.resume();
+
+        /**
+         * Показ спливаючого повідомлення (Toast)
+         */
+        function showNotification(message, iconClass = 'bi-check-circle-fill text-success') {
+            const toastBody = document.getElementById('toastMessage');
+            toastBody.innerHTML = `<i class="bi ${iconClass} fs-5"></i><span>${message}</span>`;
+            toastInstance.show();
         }
-      }
 
-      playTone(freq, type, duration, delay = 0, vol = 0.15) {
-        if (!this.enabled) return;
-        this.init();
-        const now = this.ctx.currentTime + delay;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(vol, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + duration);
-      }
+        /**
+         * Фільтрація, сортування та рендеринг карток товарів
+         */
+        function renderProducts() {
+            const grid = document.getElementById('productsGrid');
+            const emptyState = document.getElementById('emptyState');
+            const counterText = document.getElementById('productsCounterText');
 
-      click() {
-        this.playTone(520, 'triangle', 0.08, 0, 0.12);
-      }
+            // 1. Фільтрація за категорією та пошуковим запитом
+            let filtered = PRODUCTS.filter(product => {
+                const matchCat = state.category === 'all' || product.category === state.category;
+                const matchSearch = product.title.toLowerCase().includes(state.search.toLowerCase()) ||
+                                    product.categoryName.toLowerCase().includes(state.search.toLowerCase());
+                return matchCat && matchSearch;
+            });
 
-      gadget() {
-        this.playTone(320, 'sine', 0.1, 0, 0.12);
-        this.playTone(640, 'sine', 0.15, 0.08, 0.14);
-        this.playTone(960, 'triangle', 0.2, 0.16, 0.12);
-      }
+            // 2. Сортування
+            if (state.sort === 'price-asc') {
+                filtered.sort((a, b) => a.price - b.price);
+            } else if (state.sort === 'price-desc') {
+                filtered.sort((a, b) => b.price - a.price);
+            } else if (state.sort === 'discount') {
+                filtered.sort((a, b) => (b.oldPrice ? 1 : 0) - (a.oldPrice ? 1 : 0));
+            }
 
-      correct() {
-        this.playTone(523.25, 'triangle', 0.14, 0, 0.16);
-        this.playTone(659.25, 'triangle', 0.14, 0.1, 0.16);
-        this.playTone(783.99, 'triangle', 0.28, 0.2, 0.18);
-      }
+            counterText.textContent = `Знайдено товарів: ${filtered.length}`;
 
-      wrong() {
-        this.playTone(220, 'sawtooth', 0.22, 0, 0.14);
-        this.playTone(155, 'sawtooth', 0.35, 0.15, 0.14);
-      }
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('d-none');
+                return;
+            }
 
-      missionPassed() {
-        const notes = [392, 493.88, 587.33, 783.99, 987.77];
-        notes.forEach((n, i) => this.playTone(n, 'triangle', 0.25, i * 0.11, 0.16));
-      }
+            emptyState.classList.add('d-none');
 
-      missionFailed() {
-        const notes = [300, 260, 210, 140];
-        notes.forEach((n, i) => this.playTone(n, 'sawtooth', 0.3, i * 0.16, 0.15));
-      }
-    }
+            grid.innerHTML = filtered.map(product => {
+                const currentSize = state.selectedSizes[product.id];
+                const sizesHTML = product.sizes.map(size => `
+                    <button type="button" 
+                            class="btn btn-outline-secondary size-btn ${size === currentSize ? 'active' : ''}" 
+                            onclick="selectProductSize(${product.id}, '${size}')">
+                        ${size}
+                    </button>
+                `).join('');
 
-    const sfx = new SoundFX();
+                return `
+                    <div class="col">
+                        <div class="card product-card h-100">
+                            <div class="product-img-container">
+                                ${product.badge ? `<span class="badge ${product.badgeClass} position-absolute top-0 start-0 m-3 px-2 py-1 rounded-pill z-2">${product.badge}</span>` : ''}
+                                <img src="${product.image}" 
+                                     alt="${product.title}" 
+                                     loading="lazy"
+                                     onerror="this.src='https://placehold.co/600x700/e2e8f0/1e293b?text=${encodeURIComponent(product.title)}'">
+                                <button type="button" 
+                                        class="btn btn-light shadow quick-view-btn" 
+                                        onclick="openQuickView(${product.id})"
+                                        title="Швидкий перегляд">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <div class="card-body d-flex flex-column p-3">
+                                <div class="small text-muted mb-1">${product.categoryName}</div>
+                                <h6 class="card-title fw-bold mb-2">
+                                    <a href="javascript:void(0)" onclick="openQuickView(${product.id})" class="text-decoration-none text-dark">
+                                        ${product.title}
+                                    </a>
+                                </h6>
+                                
+                                <!-- Вибір розміру -->
+                                <div class="mb-3">
+                                    <div class="d-flex flex-wrap gap-1">
+                                        ${sizesHTML}
+                                    </div>
+                                </div>
 
-    // --- Quest Database (5 Questions) ---
-    const questData = [
-      {
-        location: "📍 Ocean Drive, Vice City",
-        sceneTitle: "ФРАГМЕНТ 1: БОННІ І КЛАЙД СУЧАСНОСТІ",
-        story: "Неонові вогні нічного клубу відбиваються на капоті твого спорткара. Напарниця Люсія перевіряє рацію перед першою справою в новому штаті.",
-        gadgetPrompt: "📡 Сканувати поліцейську частоту:",
-        gadgetBtnText: "Перехопити сигнал",
-        intelText: "ПЕРЕХОПЛЕННЯ: Патрулі штату Леоніда посилили контроль узбережжя біля Вайс-Сіті.",
-        question: "У якому вигаданому штаті США розгортаються події гри GTA VI?",
-        options: [
-          { text: "Леоніда (Leonida)", correct: true },
-          { text: "Сан-Андреас (San Andreas)", correct: false },
-          { text: "Ліберті (Liberty)", correct: false },
-          { text: "Вайс-Стейт (Vice State)", correct: false }
-        ],
-        explanation: "Події GTA VI відбуваються у штаті Леоніда (натхненному Флоридою), де розташований оновлений Вайс-Сіті."
-      },
-      {
-        location: "📍 Мотель на околиці Вайс-Сіті",
-        sceneTitle: "ФРАГМЕНТ 2: ДОВІРА — ЄДИНИЙ ШАНС",
-        story: "Ви з напарником ділите награбоване на ліжку в дешевому мотелі. Попереду небезпечний рейд, і ви маєте діяти як єдине ціле.",
-        gadgetPrompt: "🗂️ Відкрити досьє напарників:",
-        gadgetBtnText: "Перевірити досьє",
-        intelText: "ДОСЬЄ: Вперше в серії GTA головною героїнею є жінка — Люсія, яка діє в дуеті з напарником.",
-        question: "Як звати головного чоловічого персонажа, який є напарником Люсії в GTA VI?",
-        options: [
-          { text: "Джейсон (Jason)", correct: true },
-          { text: "Томмі Версетті (Tommy Vercetti)", correct: false },
-          { text: "Ніко Беллік (Niko Bellic)", correct: false },
-          { text: "Тревор Філіпс (Trevor Philips)", correct: false }
-        ],
-        explanation: "Головний дует протагоністів GTA VI — це Люсія та Джейсон."
-      },
-      {
-        location: "📍 Болота Grassrivers",
-        sceneTitle: "ФРАГМЕНТ 3: ВІДХІД ЧЕРЕЗ МАНГРОВІ ЗАРОСТІ",
-        story: "Гелікоптер новин висить над головою. Щоб відірватися від погоні, ти звертаєш із шосе прямо в дикі болота на аероглісері.",
-        gadgetPrompt: "🔭 Увімкнути тепловізор дрона:",
-        gadgetBtnText: "Оглянути місцевість",
-        intelText: "ТЕПЛОВІЗОР: У воді зафіксовано великих рептилій, а на суші — фламінго та єнотів.",
-        question: "Який транспорт ідеально підходить для швидкого пересування мілководдям і болотами Леоніди в трейлері GTA VI?",
-        options: [
-          { text: "Аероглісер (Airboat)", correct: true },
-          { text: "Підводний човен Kosatka", correct: false },
-          { text: "Реактивний ранець Thruster", correct: false },
-          { text: "Снігохід", correct: false }
-        ],
-        explanation: "Аероглісер (човен із великим пропелером ззаду) створений спеціально для болотистих районів, схожих на Еверглейдс."
-      },
-      {
-        location: "📍 Стрічка соцмереж Леоніди",
-        sceneTitle: "ФРАГМЕНТ 4: ВІРУСНА СЛАВА",
-        story: "Після гучного пограбування твій телефон розривається від сповіщень — перехожі зняли твою втечу на вертикальне відео.",
-        gadgetPrompt: "📱 Відкрити стрічку новин у смартфоні:",
-        gadgetBtnText: "Переглянути тренди",
-        intelText: "ТРЕНД #1: Прямі ефіри з божевільними трюками на дахах авто набирають мільйони переглядів.",
-        question: "Яка сучасна механіка соціального життя яскраво представлена у світі GTA VI?",
-        options: [
-          { text: "Внутрішньоігрова платформа вертикальних відео та стрімів", correct: true },
-          { text: "Лише паперові газети у кіосках", correct: false },
-          { text: "Пошта голубами між районами", correct: false },
-          { text: "Тільки пейджери без екрана", correct: false }
-        ],
-        explanation: "У GTA VI велика увага приділена соцмережам, вірусним кліпам та прямим трансляціям мешканців штату."
-      },
-      {
-        location: "📍 Автомагістраль Vice Beach",
-        sceneTitle: "ФРАГМЕНТ 5: ОСТАННІЙ РИВОК",
-        story: "Сейф у багажнику, попереду блокпост. Час згадати, хто стоїть за створенням цієї масштабної кримінальної саги.",
-        gadgetPrompt: "📻 Перевірити ліцензію на бортовому комп'ютері:",
-        gadgetBtnText: "Зчитати дані",
-        intelText: "СИСТЕМА: Легендарна студія-розробник відкритих світів та серії Red Dead Redemption.",
-        question: "Яка студія є розробником Grand Theft Auto VI?",
-        options: [
-          { text: "Rockstar Games", correct: true },
-          { text: "CD Projekt Red", correct: false },
-          { text: "Ubisoft Montreal", correct: false },
-          { text: "Naughty Dog", correct: false }
-        ],
-        explanation: "GTA VI розробляється студією Rockstar Games."
-      }
-    ];
-
-    // --- State ---
-    let currentIndex = 0;
-    let correctAnswers = 0;
-    let cash = 0;
-    let wantedLevel = 1;
-    let answeredCurrent = false;
-
-    // --- DOM Elements ---
-    const startScreen = document.getElementById('startScreen');
-    const quizScreen = document.getElementById('quizScreen');
-    const resultScreen = document.getElementById('resultScreen');
-
-    const cashDisplay = document.getElementById('cashDisplay');
-    const wantedDisplay = document.getElementById('wantedDisplay');
-    const soundToggle = document.getElementById('soundToggle');
-
-    const stepCounter = document.getElementById('stepCounter');
-    const locationTag = document.getElementById('locationTag');
-    const progressFill = document.getElementById('progressFill');
-    const sceneTitle = document.getElementById('sceneTitle');
-    const sceneStory = document.getElementById('sceneStory');
-    const gadgetPrompt = document.getElementById('gadgetPrompt');
-    const gadgetBtn = document.getElementById('gadgetBtn');
-    const intelReveal = document.getElementById('intelReveal');
-    const questionText = document.getElementById('questionText');
-    const optionsList = document.getElementById('optionsList');
-    const feedbackBox = document.getElementById('feedbackBox');
-    const nextBtn = document.getElementById('nextBtn');
-
-    // --- Helper: Fisher-Yates Shuffle ---
-    function shuffleArray(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    }
-
-    function updateHUD() {
-      cashDisplay.textContent = `$${cash.toLocaleString('en-US')}`;
-      const clampedWanted = Math.max(0, Math.min(5, wantedLevel));
-      wantedDisplay.textContent = '★'.repeat(clampedWanted) + '☆'.repeat(5 - clampedWanted);
-    }
-
-    function showScreen(screen) {
-      [startScreen, quizScreen, resultScreen].forEach(s => s.classList.remove('active'));
-      screen.classList.add('active');
-    }
-
-    // --- Sound Toggle ---
-    soundToggle.addEventListener('click', () => {
-      sfx.enabled = !sfx.enabled;
-      soundToggle.textContent = sfx.enabled ? '🔊 Звук: УВІМК' : '🔇 Звук: ВИМК';
-      if (sfx.enabled) sfx.click();
-    });
-
-    // --- Start Game ---
-    function startGame() {
-      sfx.click();
-      currentIndex = 0;
-      correctAnswers = 0;
-      cash = 5000;
-      wantedLevel = 1;
-      updateHUD();
-      showScreen(quizScreen);
-      renderQuestion();
-    }
-
-    function renderQuestion() {
-      answeredCurrent = false;
-      const item = questData[currentIndex];
-
-      stepCounter.textContent = `Епізод ${currentIndex + 1} з ${questData.length}`;
-      locationTag.textContent = item.location;
-      progressFill.style.width = `${((currentIndex + 1) / questData.length) * 100}%`;
-
-      sceneTitle.textContent = item.sceneTitle;
-      sceneStory.textContent = item.story;
-
-      // Reset interactive mini-fragment
-      gadgetPrompt.textContent = item.gadgetPrompt;
-      gadgetBtn.textContent = item.gadgetBtnText;
-      gadgetBtn.classList.remove('done');
-      gadgetBtn.disabled = false;
-      intelReveal.style.display = 'none';
-      intelReveal.textContent = item.intelText;
-
-      gadgetBtn.onclick = () => {
-        sfx.gadget();
-        gadgetBtn.textContent = '✓ Активовано';
-        gadgetBtn.classList.add('done');
-        gadgetBtn.disabled = true;
-        intelReveal.style.display = 'block';
-        cash += 2500;
-        updateHUD();
-      };
-
-      questionText.textContent = item.question;
-      feedbackBox.className = 'feedback-box';
-      feedbackBox.textContent = '';
-      nextBtn.style.display = 'none';
-
-      // Shuffle options every time
-      const shuffledOptions = shuffleArray(item.options);
-      const letters = ['A', 'B', 'C', 'D'];
-      optionsList.innerHTML = '';
-
-      shuffledOptions.forEach((opt, idx) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'option-btn';
-        btn.innerHTML = `<span class="option-letter">${letters[idx]}</span><span>${opt.text}</span>`;
-        btn.addEventListener('click', () => handleAnswer(btn, opt.correct, shuffledOptions, item.explanation));
-        optionsList.appendChild(btn);
-      });
-    }
-
-    function handleAnswer(selectedBtn, isCorrect, allShuffled, explanation) {
-      if (answeredCurrent) return;
-      answeredCurrent = true;
-
-      const buttons = optionsList.querySelectorAll('.option-btn');
-      buttons.forEach((btn, idx) => {
-        btn.disabled = true;
-        if (allShuffled[idx].correct) {
-          btn.classList.add('correct');
+                                <div class="mt-auto pt-2 border-top d-flex align-items-center justify-content-between gap-2">
+                                    <div>
+                                        <div class="fw-bold fs-5 text-dark lh-1">${formatPrice(product.price)}</div>
+                                        ${product.oldPrice ? `<small class="text-muted text-decoration-line-through">${formatPrice(product.oldPrice)}</small>` : ''}
+                                    </div>
+                                    <button type="button" 
+                                            class="btn btn-dark rounded-pill px-3 py-2 fw-medium d-flex align-items-center gap-1"
+                                            onclick="addToCart(${product.id})">
+                                        <i class="bi bi-cart-plus"></i>
+                                        <span>В кошик</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
-      });
 
-      if (isCorrect) {
-        sfx.correct();
-        correctAnswers++;
-        cash += 25000;
-        wantedLevel = Math.max(0, wantedLevel - 1);
-        feedbackBox.className = 'feedback-box correct';
-        feedbackBox.innerHTML = `<strong>✅ Влучно! (+$25,000)</strong><br>${explanation}`;
-      } else {
-        sfx.wrong();
-        selectedBtn.classList.add('wrong');
-        wantedLevel = Math.min(5, wantedLevel + 1);
-        feedbackBox.className = 'feedback-box wrong';
-        feedbackBox.innerHTML = `<strong>🚨 Помилка! (+1 зірка розшуку)</strong><br>${explanation}`;
-      }
+        /**
+         * Вибір розміру безпосередньо в картці товару
+         */
+        window.selectProductSize = function(productId, size) {
+            state.selectedSizes[productId] = size;
+            renderProducts();
+        };
 
-      updateHUD();
-      nextBtn.textContent = currentIndex === questData.length - 1 ? 'Завершити місію 🏁' : 'Далі по сюжету ➔';
-      nextBtn.style.display = 'block';
-    }
+        /**
+         * Додавання товару до кошика
+         */
+        window.addToCart = function(productId, customSize = null) {
+            const product = PRODUCTS.find(p => p.id === productId);
+            if (!product) return;
 
-    nextBtn.addEventListener('click', () => {
-      sfx.click();
-      currentIndex++;
-      if (currentIndex < questData.length) {
-        renderQuestion();
-      } else {
-        showResults();
-      }
-    });
+            const size = customSize || state.selectedSizes[productId];
+            const existingIndex = state.cart.findIndex(item => item.productId === productId && item.size === size);
 
-    function showResults() {
-      showScreen(resultScreen);
-      const total = questData.length;
-      const successRate = Math.round((correctAnswers / total) * 100);
+            if (existingIndex > -1) {
+                state.cart[existingIndex].qty += 1;
+            } else {
+                state.cart.push({
+                    productId: product.id,
+                    size: size,
+                    qty: 1
+                });
+            }
 
-      document.getElementById('scoreCircle').style.setProperty('--pct', successRate);
-      document.getElementById('successPercent').textContent = `${successRate}%`;
-      document.getElementById('correctCountText').textContent = `${correctAnswers} з ${total}`;
-      document.getElementById('finalCashText').textContent = `$${cash.toLocaleString('en-US')}`;
+            saveAndRefreshCart();
+            showNotification(`«${product.title}» (${size}) додано в кошик`);
+        };
 
-      const stamp = document.getElementById('missionStamp');
-      const rankText = document.getElementById('rankText');
-      const summary = document.getElementById('resultSummary');
+        /**
+         * Зміна кількості товару в кошику
+         */
+        window.updateCartItemQty = function(index, delta) {
+            if (!state.cart[index]) return;
+            state.cart[index].qty += delta;
 
-      if (successRate >= 60) {
-        sfx.missionPassed();
-        stamp.textContent = 'MISSION PASSED!';
-        stamp.className = 'mission-stamp stamp-passed';
-      } else {
-        sfx.missionFailed();
-        stamp.textContent = 'BUSTED / WASTED';
-        stamp.className = 'mission-stamp stamp-wasted';
-      }
+            if (state.cart[index].qty <= 0) {
+                state.cart.splice(index, 1);
+            }
+            saveAndRefreshCart();
+        };
 
-      if (successRate === 100) {
-        rankText.textContent = 'Бос Вайс-Сіті';
-        summary.textContent = 'Ідеальне проходження! Ти знаєш кожен куточок Леоніди, обійшов усі пастки копів і зірвав максимальний куш.';
-      } else if (successRate >= 60) {
-        rankText.textContent = 'Профі Леоніди';
-        summary.textContent = 'Справу зроблено! Було кілька гарячих моментів на дорозі, але ти довів місію до успішного фіналу.';
-      } else {
-        rankText.textContent = 'Новачок на районі';
-        summary.textContent = 'Поліція виявилася швидшою цього разу. Спробуй ще раз і не забувай використовувати інтерактивні підказки!';
-      }
-    }
+        /**
+         * Видалення позиції з кошика
+         */
+        window.removeCartItem = function(index) {
+            state.cart.splice(index, 1);
+            saveAndRefreshCart();
+        };
 
-    document.getElementById('startBtn').addEventListener('click', startGame);
-    document.getElementById('restartBtn').addEventListener('click', startGame);
-  </script>
+        /**
+         * Збереження кошика в localStorage та оновлення інтерфейсу
+         */
+        function saveAndRefreshCart() {
+            try {
+                localStorage.setItem('urban_thread_cart', JSON.stringify(state.cart));
+            } catch (e) {}
+            updateCartUI();
+        }
+
+        /**
+         * Оновлення UI кошика (Offcanvas, лічильник, прогрес доставки)
+         */
+        function updateCartUI() {
+            const container = document.getElementById('cartItemsContainer');
+            const badgeCount = document.getElementById('cartBadgeCount');
+            const offcanvasCount = document.getElementById('offcanvasCartCount');
+            const totalAmountEl = document.getElementById('cartTotalAmount');
+            const checkoutBtn = document.getElementById('checkoutBtn');
+            const freeShippingBar = document.getElementById('freeShippingBar');
+            const freeShippingText = document.getElementById('freeShippingText');
+            const shippingCostEl = document.getElementById('cartShippingCost');
+
+            const totalQty = state.cart.reduce((sum, item) => sum + item.qty, 0);
+            badgeCount.textContent = totalQty;
+            offcanvasCount.textContent = totalQty;
+
+            if (state.cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-5 my-4">
+                        <i class="bi bi-bag-x display-3 text-muted"></i>
+                        <h5 class="fw-bold mt-3">Ваш кошик порожній</h5>
+                        <p class="text-muted small mb-4">Оберіть стильні речі з каталогу, щоб оформити замовлення.</p>
+                        <button type="button" class="btn btn-dark rounded-pill px-4" data-bs-dismiss="offcanvas">
+                            Перейти до каталогу
+                        </button>
+                    </div>
+                `;
+                totalAmountEl.textContent = '0 ₴';
+                checkoutBtn.disabled = true;
+                freeShippingBar.style.width = '0%';
+                freeShippingText.innerHTML = `Додайте товарів на <strong>2 500 ₴</strong> для безкоштовної доставки`;
+                shippingCostEl.textContent = 'За тарифами перевізника';
+                return;
+            }
+
+            let totalSum = 0;
+
+            container.innerHTML = state.cart.map((item, idx) => {
+                const product = PRODUCTS.find(p => p.id === item.productId);
+                if (!product) return '';
+                const itemTotal = product.price * item.qty;
+                totalSum += itemTotal;
+
+                return `
+                    <div class="d-flex gap-3 pb-3 mb-3 border-bottom align-items-center">
+                        <img src="${product.image}" alt="${product.title}" class="rounded-3" style="width: 72px; height: 88px; object-fit: cover;">
+                        <div class="flex-grow-1 min-w-0">
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                <h6 class="fw-bold mb-1 text-truncate">${product.title}</h6>
+                                <button type="button" class="btn btn-sm text-muted p-0" onclick="removeCartItem(${idx})" title="Видалити">
+                                    <i class="bi bi-trash3"></i>
+                                </button>
+                            </div>
+                            <div class="small text-muted mb-2">Розмір: <span class="badge bg-light text-dark border">${item.size}</span></div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <button type="button" class="btn btn-outline-secondary" onclick="updateCartItemQty(${idx}, -1)">−</button>
+                                    <span class="btn btn-outline-secondary disabled text-dark fw-semibold px-3">${item.qty}</span>
+                                    <button type="button" class="btn btn-outline-secondary" onclick="updateCartItemQty(${idx}, 1)">+</button>
+                                </div>
+                                <span class="fw-bold">${formatPrice(itemTotal)}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            totalAmountEl.textContent = formatPrice(totalSum);
+            checkoutBtn.disabled = false;
+
+            // Розрахунок прогресу безкоштовної доставки (поріг 2500 грн)
+            const freeThreshold = 2500;
+            const progressPct = Math.min(100, Math.round((totalSum / freeThreshold) * 100));
+            freeShippingBar.style.width = `${progressPct}%`;
+
+            if (totalSum >= freeThreshold) {
+                freeShippingText.innerHTML = `<i class="bi bi-check-circle-fill text-success me-1"></i> Вітаємо! Вам доступна <strong>безкоштовна доставка</strong>`;
+                shippingCostEl.innerHTML = `<span class="text-success fw-semibold">Безкоштовно</span>`;
+            } else {
+                const diff = freeThreshold - totalSum;
+                freeShippingText.innerHTML = `До безкоштовної доставки залишилось <strong>${formatPrice(diff)}</strong>`;
+                shippingCostEl.textContent = 'За тарифами перевізника';
+            }
+        }
+
+        /**
+         * Відкриття модального вікна швидкого перегляду товару
+         */
+        window.openQuickView = function(productId) {
+            const product = PRODUCTS.find(p => p.id === productId);
+            if (!product) return;
+
+            state.quickViewProduct = product;
+            state.quickViewSize = state.selectedSizes[product.id];
+
+            document.getElementById('qvImage').src = product.image;
+            document.getElementById('qvCategory').textContent = product.categoryName;
+            
+            const qvBadge = document.getElementById('qvBadge');
+            if (product.badge) {
+                qvBadge.textContent = product.badge;
+                qvBadge.className = `badge ${product.badgeClass}`;
+                qvBadge.classList.remove('d-none');
+            } else {
+                qvBadge.classList.add('d-none');
+            }
+
+            document.getElementById('qvTitle').textContent = product.title;
+            document.getElementById('qvPrice').textContent = formatPrice(product.price);
+            document.getElementById('qvOldPrice').textContent = product.oldPrice ? formatPrice(product.oldPrice) : '';
+            document.getElementById('qvDescription').textContent = product.description;
+
+            renderQuickViewSizes();
+            quickViewModalInstance.show();
+        };
+
+        function renderQuickViewSizes() {
+            const product = state.quickViewProduct;
+            if (!product) return;
+
+            const container = document.getElementById('qvSizesContainer');
+            container.innerHTML = product.sizes.map(size => `
+                <button type="button" 
+                        class="btn btn-outline-dark size-btn px-3 ${size === state.quickViewSize ? 'active' : ''}"
+                        onclick="selectQuickViewSize('${size}')">
+                    ${size}
+                </button>
+            `).join('');
+        }
+
+        window.selectQuickViewSize = function(size) {
+            state.quickViewSize = size;
+            renderQuickViewSizes();
+        };
+
+        /**
+         * Відкриття модального вікна з повним вихідним кодом сторінки
+         */
+        function openSourceCodeViewer() {
+            const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const codeDisplay = document.getElementById('sourceCodeDisplay');
+            const hiddenTextarea = document.getElementById('hiddenCodeTextarea');
+
+            codeDisplay.textContent = fullHtml;
+            hiddenTextarea.value = fullHtml;
+
+            // Підсвічування синтаксису за допомогою Highlight.js
+            if (window.hljs) {
+                codeDisplay.removeAttribute('data-highlighted');
+                hljs.highlightElement(codeDisplay);
+            }
+
+            sourceCodeModalInstance.show();
+        }
+
+        /**
+         * Налаштування обробників подій
+         */
+        function setupEventListeners() {
+            // Фільтрація категорій по кнопках
+            document.querySelectorAll('#categoryFilters .category-pill').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('#categoryFilters .category-pill').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    state.category = btn.getAttribute('data-category');
+                    renderProducts();
+                });
+            });
+
+            // Перехід по категоріях з навігації або футера
+            document.querySelectorAll('[data-nav-cat]').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    const cat = link.getAttribute('data-nav-cat');
+                    state.category = cat;
+                    document.querySelectorAll('#categoryFilters .category-pill').forEach(btn => {
+                        btn.classList.toggle('active', btn.getAttribute('data-category') === cat);
+                    });
+                    renderProducts();
+                });
+            });
+
+            // Пошук товарів у реальному часі
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                state.search = e.target.value.trim();
+                renderProducts();
+            });
+
+            // Сортування за ціною
+            document.getElementById('sortSelect').addEventListener('change', (e) => {
+                state.sort = e.target.value;
+                renderProducts();
+            });
+
+            // Скидання фільтрів
+            document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+                state.category = 'all';
+                state.search = '';
+                state.sort = 'default';
+                document.getElementById('searchInput').value = '';
+                document.getElementById('sortSelect').value = 'default';
+                document.querySelectorAll('#categoryFilters .category-pill').forEach(b => {
+                    b.classList.toggle('active', b.getAttribute('data-category') === 'all');
+                });
+                renderProducts();
+            });
+
+            // Додавання в кошик зі швидкого перегляду
+            document.getElementById('qvAddToCartBtn').addEventListener('click', () => {
+                if (state.quickViewProduct) {
+                    addToCart(state.quickViewProduct.id, state.quickViewSize);
+                    quickViewModalInstance.hide();
+                }
+            });
+
+            // Перехід до оформлення замовлення з кошика
+            document.getElementById('checkoutBtn').addEventListener('click', () => {
+                const totalSum = state.cart.reduce((sum, item) => {
+                    const p = PRODUCTS.find(prod => prod.id === item.productId);
+                    return sum + (p ? p.price * item.qty : 0);
+                }, 0);
+
+                document.getElementById('checkoutModalTotal').textContent = formatPrice(totalSum);
+                cartOffcanvasInstance.hide();
+                checkoutModalInstance.show();
+            });
+
+            // Підтвердження замовлення
+            document.getElementById('orderForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                state.cart = [];
+                saveAndRefreshCart();
+                checkoutModalInstance.hide();
+                e.target.reset();
+                showNotification('Дякуємо! Ваше замовлення прийнято в обробку.', 'bi-bag-check-fill text-warning');
+            });
+
+            // Підписка на розсилку
+            document.getElementById('newsletterForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const emailInput = document.getElementById('newsletterEmail');
+                if (emailInput.value.trim()) {
+                    emailInput.value = '';
+                    showNotification('Ви успішно підписалися! Промокод URBAN15 надіслано на пошту.');
+                }
+            });
+
+            // Кнопки відкриття модального вікна з кодом сторінки
+            ['openSourceModalTop', 'openSourceModalNav', 'openSourceModalHero', 'openSourceModalFooter'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.addEventListener('click', openSourceCodeViewer);
+                }
+            });
+
+            // Копіювання коду сторінки в буфер обміну
+            document.getElementById('copyFullCodeBtn').addEventListener('click', () => {
+                const textarea = document.getElementById('hiddenCodeTextarea');
+                const copyBtnText = document.getElementById('copyBtnText');
+                
+                textarea.classList.remove('visually-hidden');
+                textarea.select();
+                textarea.setSelectionRange(0, 999999);
+                
+                try {
+                    document.execCommand('copy');
+                    copyBtnText.textContent = 'Код скопійовано!';
+                    showNotification('Повний HTML-код сторінки скопійовано в буфер обміну!');
+                    setTimeout(() => {
+                        copyBtnText.textContent = 'Скопіювати весь код';
+                    }, 2500);
+                } catch (err) {
+                    showNotification('Не вдалося скопіювати код автоматично', 'bi-exclamation-triangle-fill text-warning');
+                }
+                
+                textarea.classList.add('visually-hidden');
+            });
+        }
+    </script>
 </body>
 </html>
